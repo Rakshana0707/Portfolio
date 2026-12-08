@@ -15,26 +15,26 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
   if (!project) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fadeIn">
-      <div className="relative w-full max-w-2xl bg-book-paper text-book-ink rounded-lg shadow-2xl border-4 border-amber-900/30 p-6 sm:p-8 parchment-sheet max-h-[90vh] overflow-y-auto book-scroll">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-black/80 backdrop-blur-sm animate-fadeIn">
+      <div className="relative w-full max-w-2xl bg-book-paper text-book-ink rounded-lg shadow-2xl border-4 border-amber-900/30 p-4 sm:p-8 parchment-sheet max-h-[90vh] overflow-y-auto book-scroll">
         
         {/* Close Button */}
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 p-2 text-stone-500 hover:text-stone-900 transition-colors cursor-pointer"
+          className="absolute top-3 right-3 sm:top-4 sm:right-4 p-2 text-stone-500 hover:text-stone-900 transition-colors cursor-pointer"
           aria-label="Close"
         >
           <X className="w-5 h-5" />
         </button>
 
         {/* Header */}
-        <div className="pb-4 mb-4 border-b border-amber-900/20">
-          <div className="flex items-center gap-2 text-xs font-cinzel text-amber-900 tracking-wider">
+        <div className="pb-4 mb-4 border-b border-amber-900/20 pr-8">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-cinzel text-amber-900 tracking-wider">
             <span>Chapter {project.chapterRoman} • Page {project.pageNumber}</span>
             <span>•</span>
             <span className="font-mono text-stone-600">{project.sourcePdf} Verified</span>
           </div>
-          <h2 className="font-cinzel text-2xl sm:text-3xl font-bold text-amber-950 mt-1">
+          <h2 className="font-cinzel text-xl sm:text-3xl font-bold text-amber-950 mt-1">
             {project.title}
           </h2>
           <p className="font-garamond italic text-sm text-stone-700 mt-1">

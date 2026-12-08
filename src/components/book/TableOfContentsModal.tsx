@@ -38,25 +38,25 @@ export const TableOfContentsModal: React.FC<TableOfContentsModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fadeIn">
-      <div className="relative w-full max-w-2xl bg-book-paper text-book-ink rounded-lg shadow-2xl border-4 border-amber-900/30 p-6 sm:p-8 parchment-sheet max-h-[90vh] overflow-y-auto book-scroll">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-black/80 backdrop-blur-sm animate-fadeIn">
+      <div className="relative w-full max-w-2xl bg-book-paper text-book-ink rounded-lg shadow-2xl border-4 border-amber-900/30 p-4 sm:p-8 parchment-sheet max-h-[90vh] overflow-y-auto book-scroll">
         
         {/* Close Button */}
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 p-2 text-stone-500 hover:text-stone-900 transition-colors cursor-pointer"
+          className="absolute top-3 right-3 sm:top-4 sm:right-4 p-2 text-stone-500 hover:text-stone-900 transition-colors cursor-pointer"
           aria-label="Close Contents"
         >
           <X className="w-5 h-5" />
         </button>
 
         {/* Modal Header */}
-        <div className="text-center pb-4 mb-5 border-b border-amber-900/20">
-          <div className="inline-flex items-center gap-2 text-xs font-cinzel tracking-[0.2em] text-amber-900 uppercase">
-            <Bookmark className="w-3.5 h-3.5" />
+        <div className="text-center pb-4 mb-5 border-b border-amber-900/20 px-6 sm:px-0">
+          <div className="inline-flex items-center gap-2 text-[10px] sm:text-xs font-cinzel tracking-[0.14em] sm:tracking-[0.2em] text-amber-900 uppercase">
+            <Bookmark className="w-3.5 h-3.5 shrink-0" />
             <span>Recruiter Quick Index • Direct Navigation</span>
           </div>
-          <h2 className="font-cinzel text-2xl sm:text-3xl font-bold text-amber-950 mt-1">
+          <h2 className="font-cinzel text-xl sm:text-3xl font-bold text-amber-950 mt-1">
             TABLE OF CONTENTS
           </h2>
           <p className="font-garamond italic text-xs sm:text-sm text-stone-600 mt-1">

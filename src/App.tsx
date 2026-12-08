@@ -16,6 +16,10 @@ export function App() {
   // 1..8 = Interior Two-Page Spreads (Pages 1 to 16)
   // 9 = Closed Back Hardcover Jacket
   const [currentSpread, setCurrentSpread] = useState<number>(0);
+  const [currentPage, setCurrentPage] = useState<number>(1); // 1 to 16
+  const [isMobileViewport, setIsMobileViewport] = useState<boolean>(
+    typeof window !== 'undefined' ? window.innerWidth < 768 : false
+  );
   const bookSpreadRef = useRef<BookSpreadHandle | null>(null);
 
   // Modals & view preferences
@@ -27,9 +31,19 @@ export function App() {
   const [isNarrating, setIsNarrating] = useState<boolean>(false);
 
   const totalInteriorSpreads = 8;
+  const totalPages = 16;
+  const isPortraitMode = isSinglePageMode || isMobileViewport;
+
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobileViewport(window.innerWidth < 768);
+    };
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   // Single consistent spread navigation handler
-  const handleNavigateSpread = useCallback((newSpread: number) => {
+  const handleNavigateSpread = useCallback((newSpread: number, targetPage?: number) => {
     if (newSpread < 0 || newSpread > totalInteriorSpreads + 1) return;
 
     // If navigating between interior spreads while book is already open, trigger 3D physical page turn
@@ -40,10 +54,10 @@ export function App() {
       newSpread <= totalInteriorSpreads &&
       bookSpreadRef.current
     ) {
-      if (newSpread === currentSpread + 1) {
+      if (newSpread === currentSpread + 1 && !targetPage) {
         bookSpreadRef.current.flipNext();
         return;
-      } else if (newSpread === currentSpread - 1) {
+      } else if (newSpread === currentSpread - 1 && !targetPage) {
         bookSpreadRef.current.flipPrev();
         return;
       } else if (newSpread !== currentSpread) {
@@ -53,31 +67,53 @@ export function App() {
     }
 
     bookAudio.playPageTurn();
+    if (newSpread >= 1 && newSpread <= totalInteriorSpreads) {
+      setCurrentPage(targetPage ?? (newSpread - 1) * 2 + 1);
+    } else if (newSpread === 0) {
+      setCurrentPage(1);
+    } else {
+      setCurrentPage(totalPages);
+    }
     setCurrentSpread(newSpread);
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [currentSpread, totalInteriorSpreads]);
+  }, [currentSpread, totalInteriorSpreads, totalPages]);
 
   // Turn Next (forward)
   const handleTurnNext = useCallback(() => {
-    if (currentSpread >= 1 && currentSpread < totalInteriorSpreads && bookSpreadRef.current) {
-      bookSpreadRef.current.flipNext();
-      return;
+    if (currentSpread >= 1 && currentSpread <= totalInteriorSpreads && bookSpreadRef.current) {
+      const canFlipWithinBook = isPortraitMode
+        ? currentPage < totalPages
+        : currentSpread < totalInteriorSpreads;
+
+      if (canFlipWithinBook) {
+        bookSpreadRef.current.flipNext();
+        return;
+      }
     }
     if (currentSpread < totalInteriorSpreads + 1) {
       handleNavigateSpread(currentSpread + 1);
     }
-  }, [currentSpread, totalInteriorSpreads, handleNavigateSpread]);
+  }, [currentSpread, currentPage, isPortraitMode, totalInteriorSpreads, totalPages, handleNavigateSpread]);
 
   // Turn Prev (backward)
   const handleTurnPrev = useCallback(() => {
-    if (currentSpread > 1 && currentSpread <= totalInteriorSpreads && bookSpreadRef.current) {
-      bookSpreadRef.current.flipPrev();
-      return;
+    if (currentSpread >= 1 && currentSpread <= totalInteriorSpreads && bookSpreadRef.current) {
+      const canFlipBackWithinBook = isPortraitMode
+        ? currentPage > 1
+        : currentSpread > 1;
+
+      if (canFlipBackWithinBook) {
+        bookSpreadRef.current.flipPrev();
+        return;
+      }
     }
     if (currentSpread > 0) {
-      handleNavigateSpread(currentSpread - 1);
+      const targetSpread = currentSpread - 1;
+      const landingPage =
+        currentSpread === totalInteriorSpreads + 1 && isPortraitMode ? totalPages : undefined;
+      handleNavigateSpread(targetSpread, landingPage);
     }
-  }, [currentSpread, totalInteriorSpreads, handleNavigateSpread]);
+  }, [currentSpread, currentPage, isPortraitMode, totalInteriorSpreads, totalPages, handleNavigateSpread]);
 
   // Position-based page clicks fallback (capped at interior boundaries):
   // Right half click -> turn forward (capped at spread 9)
@@ -175,7 +211,7 @@ export function App() {
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 max-w-4xl h-48 bg-amber-500/5 blur-[120px] pointer-events-none" />
 
       {/* Main Book Stage */}
-      <main className="flex-grow flex items-center justify-center pt-16 sm:pt-20 pb-20 px-2 sm:px-4">
+      <main className="flex-grow flex items-center justify-center pt-14 sm:pt-20 pb-20 px-1.5 sm:px-4">
         {currentSpread === 0 ? (
           /* Closed Front Hardcover */
           <div className="cover-transition w-full flex justify-center">
@@ -195,14 +231,16 @@ export function App() {
             />
           </div>
         ) : (
-          /* Interior Physical 3D Book Spreads (Spreads 1 to 9 / Pages 1 to 18) */
+          /* Interior Physical 3D Book Spreads (Spreads 1 to 8 / Pages 1 to 16) */
           <BookSpread
             ref={bookSpreadRef}
             spreadIndex={currentSpread}
+            initialPage={currentPage}
             onOpenProjectModal={(project) => setSelectedProject(project)}
             onSelectChapter={(spreadIdx) => handleNavigateSpread(spreadIdx)}
             onOpenPdfAudit={() => setIsPdfAuditOpen(true)}
             onSpreadChange={(newSpreadIdx) => setCurrentSpread(newSpreadIdx)}
+            onPageChange={(newPage) => setCurrentPage(newPage)}
             onTurnPageForward={handlePageClickForward}
             onTurnPageBackward={handlePageClickBackward}
             isSinglePageMode={isSinglePageMode}
@@ -213,8 +251,13 @@ export function App() {
       {/* Persistent Navigation Toolbar & Floating Console */}
       <BookNavigation
         currentSpread={currentSpread}
+        currentPage={currentPage}
         totalSpreads={totalInteriorSpreads}
+        totalPages={totalPages}
+        isPortraitMode={isPortraitMode}
         onNavigateSpread={handleNavigateSpread}
+        onTurnPrev={handleTurnPrev}
+        onTurnNext={handleTurnNext}
         onOpenTableOfContents={() => setIsTocOpen(true)}
         onOpenPdfAudit={() => setIsPdfAuditOpen(true)}
         isSinglePageMode={isSinglePageMode}

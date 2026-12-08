@@ -407,4 +407,28 @@
   }
 }
 
+/* Mobile viewport adjustments (< 768px) */
+@media (max-width: 767px) {
+  .book-open-binding-frame {
+    padding: 6px;
+    border-radius: 10px;
+    border-width: 1.5px;
+  }
+
+  .book-open-binding-frame::before,
+  .book-open-binding-frame::after {
+    display: none;
+  }
+
+  .drop-cap {
+    font-size: 2.6rem;
+    padding-right: 8px;
+  }
+
+  .stf__wrapper,
+  .stf__parent {
+    max-width: 100% !important;
+  }
+}
+
 

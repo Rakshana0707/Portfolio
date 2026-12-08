@@ -23,11 +23,13 @@ export interface BookSpreadHandle {
 }
 
 interface BookSpreadProps {
-  spreadIndex: number; // 1 to 9
+  spreadIndex: number; // 1 to 8
+  initialPage?: number; // 1 to 16
   onOpenProjectModal: (project: Project) => void;
   onSelectChapter: (spreadIndex: number) => void;
   onOpenPdfAudit: () => void;
   onSpreadChange: (newSpreadIndex: number) => void;
+  onPageChange?: (newPage: number) => void;
   onTurnPageForward: () => void;
   onTurnPageBackward: () => void;
   isSinglePageMode: boolean;
@@ -35,10 +37,12 @@ interface BookSpreadProps {
 
 export const BookSpread = forwardRef<BookSpreadHandle, BookSpreadProps>(({
   spreadIndex,
+  initialPage,
   onOpenProjectModal,
   onSelectChapter,
   onOpenPdfAudit,
   onSpreadChange,
+  onPageChange,
   onTurnPageForward,
   onTurnPageBackward,
   isSinglePageMode,
@@ -93,12 +97,13 @@ export const BookSpread = forwardRef<BookSpreadHandle, BookSpreadProps>(({
       if (prefersReducedMotion) {
         const nextIdx = isPortraitMode ? currentPageIdx + 1 : currentPageIdx + 2;
         pf.turnToPage(nextIdx);
+        onPageChange?.(nextIdx + 1);
         onSpreadChange(Math.floor(nextIdx / 2) + 1);
       } else {
         pf.flipNext('top');
       }
     }
-  }, [isFlipping, isPortraitMode, prefersReducedMotion, onTurnPageForward, onSpreadChange]);
+  }, [isFlipping, isPortraitMode, prefersReducedMotion, onTurnPageForward, onSpreadChange, onPageChange]);
 
   // Trigger physical page turn Backward (previous page/spread)
   const triggerPhysicalPrev = useCallback(() => {
@@ -115,18 +120,20 @@ export const BookSpread = forwardRef<BookSpreadHandle, BookSpreadProps>(({
       if (prefersReducedMotion) {
         const prevIdx = Math.max(0, isPortraitMode ? currentPageIdx - 1 : currentPageIdx - 2);
         pf.turnToPage(prevIdx);
+        onPageChange?.(prevIdx + 1);
         onSpreadChange(Math.floor(prevIdx / 2) + 1);
       } else {
         pf.flipPrev('top');
       }
     }
-  }, [isFlipping, isPortraitMode, prefersReducedMotion, onTurnPageBackward, onSpreadChange]);
+  }, [isFlipping, isPortraitMode, prefersReducedMotion, onTurnPageBackward, onSpreadChange, onPageChange]);
 
   // Trigger jump or animated flip to specific spread (1..9)
   const triggerFlipToSpread = useCallback((targetSpread: number) => {
     const targetPageIndex = Math.max(0, Math.min(totalPages - 2, (targetSpread - 1) * 2));
     const pf = flipBookRef.current?.pageFlip?.();
     if (!pf) {
+      onPageChange?.(targetPageIndex + 1);
       onSpreadChange(targetSpread);
       return;
     }
@@ -136,11 +143,12 @@ export const BookSpread = forwardRef<BookSpreadHandle, BookSpreadProps>(({
     bookAudio.playPageTurn();
     if (prefersReducedMotion) {
       pf.turnToPage(targetPageIndex);
+      onPageChange?.(targetPageIndex + 1);
       onSpreadChange(targetSpread);
     } else {
       pf.flip(targetPageIndex, 'top');
     }
-  }, [prefersReducedMotion, onSpreadChange]);
+  }, [prefersReducedMotion, onSpreadChange, onPageChange]);
 
   useImperativeHandle(ref, () => ({
     flipNext: triggerPhysicalNext,
@@ -239,13 +247,13 @@ export const BookSpread = forwardRef<BookSpreadHandle, BookSpreadProps>(({
 
   // Helper for rendering project cards inside project chapters
   const renderProjectPage = (project: Project) => (
-    <div className="space-y-3">
+    <div className="space-y-2.5 sm:space-y-3">
       <div className="flex items-start justify-between gap-2 border-b border-amber-900/15 pb-2">
-        <div>
-          <span className="text-[10px] font-cinzel font-bold text-amber-900 uppercase tracking-widest">
+        <div className="min-w-0">
+          <span className="text-[10px] font-cinzel font-bold text-amber-900 uppercase tracking-widest block">
             {project.chapterRoman !== '—' ? `Chapter ${project.chapterRoman} • ` : ''}{project.categoryLabel}
           </span>
-          <h3 className="font-cinzel font-bold text-lg sm:text-xl text-stone-900 flex items-center gap-2">
+          <h3 className="font-cinzel font-bold text-base sm:text-xl text-stone-900 flex flex-wrap items-center gap-x-2 gap-y-0.5">
             <span>{project.title}</span>
             <span className="text-[10px] font-mono font-normal text-stone-500">[{project.sourcePdf}]</span>
           </h3>
@@ -315,7 +323,7 @@ export const BookSpread = forwardRef<BookSpreadHandle, BookSpreadProps>(({
       </div>
 
       {/* Actions */}
-      <div className="pt-2 border-t border-amber-900/15 flex items-center justify-between text-xs gap-2">
+      <div className="pt-2 border-t border-amber-900/15 flex flex-wrap items-center justify-between text-xs gap-2">
         {project.githubUrl ? (
           <a
             href={project.githubUrl}
@@ -354,17 +362,17 @@ export const BookSpread = forwardRef<BookSpreadHandle, BookSpreadProps>(({
       case 1:
         /* Page 1 (Spread 1 Left): Frontispiece & Edition Colophon */
         return (
-          <div className="space-y-5 text-center py-1">
-            <div className="border border-amber-900/20 p-5 rounded bg-stone-50/50 relative">
-              <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 bg-book-paper font-cinzel text-[10px] tracking-widest text-amber-900 uppercase">
+          <div className="space-y-4 sm:space-y-5 text-center py-1">
+            <div className="border border-amber-900/20 p-3.5 sm:p-5 rounded bg-stone-50/50 relative">
+              <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 bg-book-paper font-cinzel text-[10px] tracking-widest text-amber-900 uppercase whitespace-nowrap">
                 FRONTISPIECE
               </div>
 
-              <div className="w-20 h-20 mx-auto rounded-full border-2 border-amber-800/40 flex items-center justify-center bg-amber-950/5 my-2 shadow-inner">
-                <span className="font-cinzel text-2xl font-bold text-amber-950 tracking-wider">SRR</span>
+              <div className="w-16 h-16 sm:w-20 sm:h-20 mx-auto rounded-full border-2 border-amber-800/40 flex items-center justify-center bg-amber-950/5 my-2 shadow-inner">
+                <span className="font-cinzel text-xl sm:text-2xl font-bold text-amber-950 tracking-wider">SRR</span>
               </div>
 
-              <h2 className="font-cinzel font-extrabold text-2xl text-stone-900 tracking-wide mt-2">
+              <h2 className="font-cinzel font-extrabold text-xl sm:text-2xl text-stone-900 tracking-wide mt-2">
                 {portfolioData.personal.name}
               </h2>
               <p className="font-garamond italic text-sm text-stone-700">
@@ -444,9 +452,9 @@ export const BookSpread = forwardRef<BookSpreadHandle, BookSpreadProps>(({
 
               <div className="space-y-2.5">
                 {portfolioData.education.map((edu, idx) => (
-                  <div key={idx} className="p-3 bg-white/70 rounded border border-amber-900/15">
-                    <div className="flex items-start justify-between gap-2">
-                      <h4 className="font-cinzel font-bold text-xs text-stone-900">
+                  <div key={idx} className="p-2.5 sm:p-3 bg-white/70 rounded border border-amber-900/15">
+                    <div className="flex flex-wrap items-start justify-between gap-1.5 sm:gap-2">
+                      <h4 className="font-cinzel font-bold text-xs text-stone-900 min-w-0">
                         {edu.degree}
                       </h4>
                       <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-100 text-amber-950 font-semibold shrink-0">
@@ -493,17 +501,17 @@ export const BookSpread = forwardRef<BookSpreadHandle, BookSpreadProps>(({
                     triggerFlipToSpread(ch.spreadIndex);
                     onSelectChapter(ch.spreadIndex);
                   }}
-                  className="flex items-baseline justify-between group cursor-pointer text-xs p-1.5 rounded hover:bg-amber-100/50 transition-colors interactive-element"
+                  className="flex items-baseline justify-between gap-1.5 group cursor-pointer text-xs p-1.5 rounded hover:bg-amber-100/50 transition-colors interactive-element"
                 >
-                  <div className="flex items-baseline gap-2">
-                    <span className="font-cinzel font-bold text-amber-900 w-6">
+                  <div className="flex items-baseline gap-1.5 sm:gap-2 min-w-0">
+                    <span className="font-cinzel font-bold text-amber-900 w-5 sm:w-6 shrink-0">
                       {ch.roman !== '—' ? ch.roman : '•'}
                     </span>
-                    <span className="font-serif text-stone-800 group-hover:text-amber-950 group-hover:font-semibold">
+                    <span className="font-serif text-stone-800 group-hover:text-amber-950 group-hover:font-semibold truncate">
                       {ch.title}
                     </span>
                   </div>
-                  <div className="flex-grow mx-2 border-b border-dotted border-stone-400 opacity-60" />
+                  <div className="flex-grow mx-1.5 sm:mx-2 border-b border-dotted border-stone-400 opacity-60 min-w-[12px]" />
                   <span className="font-mono text-stone-600 font-semibold shrink-0">
                     p. {ch.pages[0]}
                   </span>
@@ -626,13 +634,13 @@ export const BookSpread = forwardRef<BookSpreadHandle, BookSpreadProps>(({
             </div>
 
             <div className="space-y-3">
-              <div className="p-4 bg-white/80 rounded border border-amber-900/15 shadow-sm space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="font-cinzel font-bold text-sm text-stone-900 flex items-center gap-1.5">
-                    <Award className="w-4 h-4 text-amber-800" />
+              <div className="p-3 sm:p-4 bg-white/80 rounded border border-amber-900/15 shadow-sm space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-1.5">
+                  <span className="font-cinzel font-bold text-xs sm:text-sm text-stone-900 flex items-center gap-1.5">
+                    <Award className="w-4 h-4 text-amber-800 shrink-0" />
                     <span>Rac-a-thon (24-Hour Hackathon)</span>
                   </span>
-                  <span className="px-2 py-0.5 rounded bg-amber-100 text-amber-900 text-[10px] font-mono font-bold border border-amber-300">
+                  <span className="px-2 py-0.5 rounded bg-amber-100 text-amber-900 text-[10px] font-mono font-bold border border-amber-300 shrink-0">
                     SPECIAL MENTION
                   </span>
                 </div>
@@ -640,18 +648,18 @@ export const BookSpread = forwardRef<BookSpreadHandle, BookSpreadProps>(({
                   Awarded Special Mention at Rac-a-thon, a 24-hour inter-college hackathon, for designing and developing an innovative real-time solution within a competitive team environment.
                 </p>
                 <div className="pt-2 flex items-center gap-2 text-[10px] font-mono text-emerald-800">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
                   <span>Certificate of Merit Verified</span>
                 </div>
               </div>
 
-              <div className="p-4 bg-white/80 rounded border border-amber-900/15 shadow-sm space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="font-cinzel font-bold text-sm text-stone-900 flex items-center gap-1.5">
-                    <Sparkles className="w-4 h-4 text-amber-800" />
+              <div className="p-3 sm:p-4 bg-white/80 rounded border border-amber-900/15 shadow-sm space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-1.5">
+                  <span className="font-cinzel font-bold text-xs sm:text-sm text-stone-900 flex items-center gap-1.5">
+                    <Sparkles className="w-4 h-4 text-amber-800 shrink-0" />
                     <span>Smart India Hackathon</span>
                   </span>
-                  <span className="px-2 py-0.5 rounded bg-stone-100 text-stone-800 text-[10px] font-mono border border-stone-200">
+                  <span className="px-2 py-0.5 rounded bg-stone-100 text-stone-800 text-[10px] font-mono border border-stone-200 shrink-0">
                     INTERNAL ROUND
                   </span>
                 </div>
@@ -680,13 +688,13 @@ export const BookSpread = forwardRef<BookSpreadHandle, BookSpreadProps>(({
             </div>
 
             <div className="space-y-3">
-              <div className="p-4 bg-white/80 rounded border border-amber-900/15 shadow-sm space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="font-cinzel font-bold text-sm text-stone-900 flex items-center gap-1.5">
-                    <Award className="w-4 h-4 text-amber-800" />
+              <div className="p-3 sm:p-4 bg-white/80 rounded border border-amber-900/15 shadow-sm space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-1.5">
+                  <span className="font-cinzel font-bold text-xs sm:text-sm text-stone-900 flex items-center gap-1.5">
+                    <Award className="w-4 h-4 text-amber-800 shrink-0" />
                     <span>Event Chairperson – NALAM ANBUDAN</span>
                   </span>
-                  <span className="px-2 py-0.5 rounded bg-stone-100 text-stone-800 text-[10px] font-mono border border-stone-200">
+                  <span className="px-2 py-0.5 rounded bg-stone-100 text-stone-800 text-[10px] font-mono border border-stone-200 shrink-0">
                     ROTARACT
                   </span>
                 </div>
@@ -704,9 +712,9 @@ export const BookSpread = forwardRef<BookSpreadHandle, BookSpreadProps>(({
                 </h5>
                 <div className="space-y-1.5">
                   {portfolioData.certifications.map((cert, idx) => (
-                    <div key={idx} className="flex items-center justify-between text-xs font-serif p-1.5 rounded bg-stone-50 border border-stone-200">
-                      <div>
-                        <span className="font-medium text-stone-900">{cert.name}</span>
+                    <div key={idx} className="flex items-center justify-between gap-2 text-xs font-serif p-1.5 rounded bg-stone-50 border border-stone-200">
+                      <div className="min-w-0">
+                        <span className="font-medium text-stone-900 block">{cert.name}</span>
                         <span className="text-[10px] text-stone-500 font-mono block">{cert.issuer}</span>
                       </div>
                       <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-100 text-emerald-900 font-semibold shrink-0">
@@ -752,14 +760,14 @@ export const BookSpread = forwardRef<BookSpreadHandle, BookSpreadProps>(({
                   </p>
                 </div>
 
-                <div className="pt-2 space-y-2">
+                <div className="pt-2 space-y-2 text-[11px] sm:text-xs">
                   <a
                     href={`mailto:${portfolioData.personal.email}`}
                     onClick={(e) => e.stopPropagation()}
                     className="flex items-center gap-2 text-stone-800 hover:text-amber-900 font-mono transition-colors interactive-element"
                   >
-                    <Mail className="w-3.5 h-3.5 text-amber-800" />
-                    <span>{portfolioData.personal.email}</span>
+                    <Mail className="w-3.5 h-3.5 text-amber-800 shrink-0" />
+                    <span className="break-all">{portfolioData.personal.email}</span>
                   </a>
 
                   <a
@@ -767,7 +775,7 @@ export const BookSpread = forwardRef<BookSpreadHandle, BookSpreadProps>(({
                     onClick={(e) => e.stopPropagation()}
                     className="flex items-center gap-2 text-stone-800 hover:text-amber-900 font-mono transition-colors interactive-element"
                   >
-                    <Phone className="w-3.5 h-3.5 text-amber-800" />
+                    <Phone className="w-3.5 h-3.5 text-amber-800 shrink-0" />
                     <span>{portfolioData.personal.phone}</span>
                   </a>
 
@@ -778,9 +786,9 @@ export const BookSpread = forwardRef<BookSpreadHandle, BookSpreadProps>(({
                     onClick={(e) => e.stopPropagation()}
                     className="flex items-center gap-2 text-stone-800 hover:text-amber-900 font-mono transition-colors interactive-element"
                   >
-                    <GitHubIcon className="w-3.5 h-3.5 text-amber-800" />
-                    <span>github.com/Rakshana0707</span>
-                    <ExternalLink className="w-3 h-3 text-stone-400" />
+                    <GitHubIcon className="w-3.5 h-3.5 text-amber-800 shrink-0" />
+                    <span className="break-all">github.com/Rakshana0707</span>
+                    <ExternalLink className="w-3 h-3 text-stone-400 shrink-0" />
                   </a>
 
                   <a
@@ -790,9 +798,9 @@ export const BookSpread = forwardRef<BookSpreadHandle, BookSpreadProps>(({
                     onClick={(e) => e.stopPropagation()}
                     className="flex items-center gap-2 text-stone-800 hover:text-amber-900 font-mono transition-colors interactive-element"
                   >
-                    <LinkedInIcon className="w-3.5 h-3.5 text-amber-800" />
-                    <span>linkedin.com/in/shiv-rakshana-ravikumar</span>
-                    <ExternalLink className="w-3 h-3 text-stone-400" />
+                    <LinkedInIcon className="w-3.5 h-3.5 text-amber-800 shrink-0" />
+                    <span className="break-all">linkedin.com/in/shiv-rakshana-ravikumar</span>
+                    <ExternalLink className="w-3 h-3 text-stone-400 shrink-0" />
                   </a>
                 </div>
               </div>
@@ -864,15 +872,15 @@ export const BookSpread = forwardRef<BookSpreadHandle, BookSpreadProps>(({
           width={550}
           height={760}
           size="stretch"
-          minWidth={290}
+          minWidth={isMobileViewport ? 250 : 290}
           maxWidth={600}
-          minHeight={640}
-          maxHeight={860}
+          minHeight={isMobileViewport ? 480 : 640}
+          maxHeight={isMobileViewport ? 720 : 860}
           drawShadow={true}
           maxShadowOpacity={0.65}
           showCover={false}
           usePortrait={isPortraitMode}
-          startPage={(spreadIndex - 1) * 2}
+          startPage={Math.max(0, Math.min(totalPages - 1, (initialPage ?? (spreadIndex - 1) * 2 + 1) - 1))}
           flippingTime={prefersReducedMotion ? 50 : 750}
           useMouseEvents={false}
           disableFlipByClick={true}
@@ -886,6 +894,7 @@ export const BookSpread = forwardRef<BookSpreadHandle, BookSpreadProps>(({
           style={{}}
           onFlip={(e: any) => {
             const newPageIndex = typeof e.data === 'number' ? e.data : 0;
+            onPageChange?.(newPageIndex + 1);
             const computedSpread = Math.floor(newPageIndex / 2) + 1;
             if (computedSpread >= 1 && computedSpread <= totalInteriorSpreads) {
               onSpreadChange(computedSpread);
@@ -915,7 +924,7 @@ export const BookSpread = forwardRef<BookSpreadHandle, BookSpreadProps>(({
                       ? handleLeftHalfClick
                       : handleRightHalfClick
                   }
-                  className={`relative w-full h-full p-5 sm:p-7 lg:p-8 flex flex-col justify-between cursor-pointer select-text ${
+                  className={`relative w-full h-full p-3.5 sm:p-7 lg:p-8 flex flex-col justify-between cursor-pointer select-text ${
                     isLeftPage
                       ? 'page-verso-interactive group/left'
                       : 'page-recto-interactive group/right'
@@ -963,16 +972,16 @@ export const BookSpread = forwardRef<BookSpreadHandle, BookSpreadProps>(({
                   )}
 
                   {/* Page Running Header */}
-                  <div className="flex items-center justify-between pb-2.5 mb-3 border-b border-amber-900/20 text-[11px] font-cinzel text-amber-900 tracking-[0.18em] uppercase select-none shrink-0">
+                  <div className="flex items-center justify-between gap-2 pb-2 sm:pb-2.5 mb-2.5 sm:mb-3 border-b border-amber-900/20 text-[9px] sm:text-[11px] font-cinzel text-amber-900 tracking-[0.08em] sm:tracking-[0.18em] uppercase select-none shrink-0">
                     {isLeftPage ? (
                       <>
-                        <span>THE CURIOUS MINDSCAPE</span>
-                        <span className="font-mono text-stone-500">SECTION {pageSpreadIdx}</span>
+                        <span className="truncate">THE CURIOUS MINDSCAPE</span>
+                        <span className="font-mono text-stone-500 shrink-0">SECTION {pageSpreadIdx}</span>
                       </>
                     ) : (
                       <>
-                        <span className="font-mono text-stone-500">PAGE {pageNum}</span>
-                        <span className="truncate max-w-[200px]">{pageChapter.title}</span>
+                        <span className="font-mono text-stone-500 shrink-0">PAGE {pageNum}</span>
+                        <span className="truncate max-w-[160px] sm:max-w-[200px]">{pageChapter.title}</span>
                       </>
                     )}
                   </div>
@@ -983,21 +992,21 @@ export const BookSpread = forwardRef<BookSpreadHandle, BookSpreadProps>(({
                   </div>
 
                   {/* Page Running Footer */}
-                  <div className="flex items-center justify-between pt-2.5 mt-3 border-t border-amber-900/15 text-xs font-mono text-stone-600 select-none shrink-0">
+                  <div className="flex items-center justify-between gap-2 pt-2 sm:pt-2.5 mt-2.5 sm:mt-3 border-t border-amber-900/15 text-[11px] sm:text-xs font-mono text-stone-600 select-none shrink-0">
                     {isLeftPage ? (
                       <>
-                        <span className="font-bold">p. {pageNum}</span>
+                        <span className="font-bold shrink-0">p. {pageNum}</span>
                         <span
                           onClick={(e) => {
                             e.stopPropagation();
-                            if (pageSpreadIdx > 1) triggerPhysicalPrev();
+                            if (isPortraitMode ? pageNum > 1 : pageSpreadIdx > 1) triggerPhysicalPrev();
                           }}
-                          className={`flex items-center gap-1 font-cinzel text-[11px] font-semibold interactive-element ${
-                            pageSpreadIdx > 1
+                          className={`flex items-center gap-1 font-cinzel text-[10px] sm:text-[11px] font-semibold interactive-element whitespace-nowrap ${
+                            (isPortraitMode ? pageNum > 1 : pageSpreadIdx > 1)
                               ? 'hover:text-amber-900 cursor-pointer'
                               : 'opacity-40 cursor-default'
                           }`}
-                          title="Turn backward to previous spread"
+                          title="Turn backward to previous page"
                         >
                           ◀ Previous Page
                         </span>
@@ -1007,18 +1016,18 @@ export const BookSpread = forwardRef<BookSpreadHandle, BookSpreadProps>(({
                         <span
                           onClick={(e) => {
                             e.stopPropagation();
-                            if (pageSpreadIdx < totalInteriorSpreads) triggerPhysicalNext();
+                            if (isPortraitMode ? pageNum < totalPages : pageSpreadIdx < totalInteriorSpreads) triggerPhysicalNext();
                           }}
-                          className={`flex items-center gap-1 font-cinzel text-[11px] font-semibold interactive-element ${
-                            pageSpreadIdx < totalInteriorSpreads
+                          className={`flex items-center gap-1 font-cinzel text-[10px] sm:text-[11px] font-semibold interactive-element whitespace-nowrap ${
+                            (isPortraitMode ? pageNum < totalPages : pageSpreadIdx < totalInteriorSpreads)
                               ? 'hover:text-amber-900 cursor-pointer'
                               : 'opacity-40 cursor-default'
                           }`}
-                          title="Turn forward to next spread"
+                          title="Turn forward to next page"
                         >
                           Next Page ▶
                         </span>
-                        <span className="font-bold">p. {pageNum}</span>
+                        <span className="font-bold shrink-0">p. {pageNum}</span>
                       </>
                     )}
                   </div>

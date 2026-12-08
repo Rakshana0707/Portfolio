@@ -14,22 +14,22 @@ export const PdfVerificationModal: React.FC<PdfVerificationModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fadeIn">
-      <div className="relative w-full max-w-2xl bg-zinc-950 text-stone-100 rounded-xl shadow-2xl border border-amber-500/30 p-6 sm:p-8 max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-black/80 backdrop-blur-sm animate-fadeIn">
+      <div className="relative w-full max-w-2xl bg-zinc-950 text-stone-100 rounded-xl shadow-2xl border border-amber-500/30 p-4 sm:p-8 max-h-[90vh] overflow-y-auto">
         
         {/* Close Button */}
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 p-2 text-stone-400 hover:text-white transition-colors cursor-pointer"
+          className="absolute top-3 right-3 sm:top-4 sm:right-4 p-2 text-stone-400 hover:text-white transition-colors cursor-pointer"
           aria-label="Close"
         >
           <X className="w-5 h-5" />
         </button>
 
         {/* Modal Header */}
-        <div className="text-center pb-4 mb-6 border-b border-zinc-800">
+        <div className="text-center pb-4 mb-6 border-b border-zinc-800 px-6 sm:px-0">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono bg-emerald-950/60 border border-emerald-500/30 text-emerald-300 mb-2">
-            <ShieldCheck className="w-3.5 h-3.5" />
+            <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
             <span>100% Resume-Factual Integrity</span>
           </div>
           <h3 className="font-cinzel text-xl sm:text-2xl font-bold text-amber-200">
@@ -42,15 +42,15 @@ export const PdfVerificationModal: React.FC<PdfVerificationModalProps> = ({
 
         {/* Breakdown of PDF 1 & PDF 2 */}
         <div className="space-y-4">
-          <div className="p-4 bg-zinc-900/80 rounded-lg border border-zinc-800 space-y-2">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <FileText className="w-4 h-4 text-amber-400" />
+          <div className="p-3.5 sm:p-4 bg-zinc-900/80 rounded-lg border border-zinc-800 space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <FileText className="w-4 h-4 text-amber-400 shrink-0" />
                 <h4 className="font-mono text-xs font-bold text-amber-300 uppercase">
                   {portfolioData.pdfAudit.pdf1.name}
                 </h4>
               </div>
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-950 text-amber-200 border border-amber-800/40">
+              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-950 text-amber-200 border border-amber-800/40 shrink-0">
                 Data & AI Focus
               </span>
             </div>
@@ -66,15 +66,15 @@ export const PdfVerificationModal: React.FC<PdfVerificationModalProps> = ({
             </div>
           </div>
 
-          <div className="p-4 bg-zinc-900/80 rounded-lg border border-zinc-800 space-y-2">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <FileText className="w-4 h-4 text-amber-400" />
+          <div className="p-3.5 sm:p-4 bg-zinc-900/80 rounded-lg border border-zinc-800 space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <FileText className="w-4 h-4 text-amber-400 shrink-0" />
                 <h4 className="font-mono text-xs font-bold text-amber-300 uppercase">
                   {portfolioData.pdfAudit.pdf2.name}
                 </h4>
               </div>
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-950 text-amber-200 border border-amber-800/40">
+              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-950 text-amber-200 border border-amber-800/40 shrink-0">
                 Systems & Full-Stack Focus
               </span>
             </div>

@@ -108,16 +108,16 @@ export const ContactBookForm: React.FC = () => {
   )}`;
 
   return (
-    <div className="bg-stone-50 border border-amber-900/15 rounded-lg p-5 shadow-sm text-stone-900">
+    <div className="bg-stone-50 border border-amber-900/15 rounded-lg p-3.5 sm:p-5 shadow-sm text-stone-900">
       {/* Header */}
-      <div className="flex items-center justify-between pb-3 mb-3 border-b border-amber-900/10">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 pb-3 mb-3 border-b border-amber-900/10">
         <div className="flex items-center gap-2">
-          <Mail className="w-4 h-4 text-amber-800" />
+          <Mail className="w-4 h-4 text-amber-800 shrink-0" />
           <h4 className="font-cinzel font-bold text-xs uppercase tracking-wider text-amber-950">
             Correspondence Terminal
           </h4>
         </div>
-        <span className="text-[10px] font-mono text-stone-500">
+        <span className="text-[10px] font-mono text-stone-500 break-all">
           Target: {portfolioData.personal.email}
         </span>
       </div>
@@ -239,15 +239,15 @@ export const ContactBookForm: React.FC = () => {
             />
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-            <span className="text-[9px] font-mono text-stone-500">
+          <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center justify-between gap-2 pt-1">
+            <span className="text-[9px] font-mono text-stone-500 break-all">
               Direct dispatch to {portfolioData.personal.email}
             </span>
 
             <button
               type="submit"
               disabled={status === 'submitting'}
-              className="px-5 py-2 bg-amber-900 hover:bg-amber-800 disabled:bg-amber-900/60 text-amber-50 font-cinzel text-xs font-bold tracking-wider rounded shadow flex items-center gap-1.5 transition-colors cursor-pointer disabled:cursor-not-allowed"
+              className="w-full sm:w-auto justify-center px-5 py-2 bg-amber-900 hover:bg-amber-800 disabled:bg-amber-900/60 text-amber-50 font-cinzel text-xs font-bold tracking-wider rounded shadow flex items-center gap-1.5 transition-colors cursor-pointer disabled:cursor-not-allowed"
             >
               {status === 'submitting' ? (
                 <>
