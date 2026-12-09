@@ -233,18 +233,6 @@ export const BookSpread = forwardRef<BookSpreadHandle, BookSpreadProps>(({
     triggerPhysicalNext();
   };
 
-  // Single-page mode click handler: left half of single page moves previous, right half advances next
-  const handleSinglePageClick = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (isInteractiveClickOrSelection(e) || isFlipping) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const clickX = e.clientX - rect.left;
-    if (clickX < rect.width / 2) {
-      triggerPhysicalPrev();
-    } else {
-      triggerPhysicalNext();
-    }
-  };
-
   // Helper for rendering project cards inside project chapters
   const renderProjectPage = (project: Project) => (
     <div className="space-y-2.5 sm:space-y-3">
@@ -918,13 +906,15 @@ export const BookSpread = forwardRef<BookSpreadHandle, BookSpreadProps>(({
               >
                 <div
                   onClick={
-                    isPortraitMode
-                      ? handleSinglePageClick
+                    isMobileViewport || isSinglePageMode
+                      ? undefined
                       : isLeftPage
                       ? handleLeftHalfClick
                       : handleRightHalfClick
                   }
-                  className={`relative w-full h-full p-3.5 sm:p-7 lg:p-8 flex flex-col justify-between cursor-pointer select-text ${
+                  className={`relative w-full h-full p-3.5 sm:p-7 lg:p-8 flex flex-col justify-between select-text ${
+                    !isSinglePageMode && !isMobileViewport ? 'cursor-pointer ' : ''
+                  }${
                     isLeftPage
                       ? 'page-verso-interactive group/left'
                       : 'page-recto-interactive group/right'

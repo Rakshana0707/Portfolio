@@ -204,6 +204,31 @@ export function App() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [handleTurnNext, handleTurnPrev, handleNavigateSpread, selectedProject, isTocOpen, isPdfAuditOpen, totalInteriorSpreads]);
 
+  // Mobile-only screen-half tap navigation:
+  // Tapping the left half of the phone screen -> previous page
+  // Tapping the right half of the phone screen -> next page
+  const handleMobileScreenClick = useCallback((e: React.MouseEvent<HTMLElement>) => {
+    if (!isMobileViewport || isTocOpen || selectedProject || isPdfAuditOpen) return;
+
+    const selection = window.getSelection();
+    if (selection && selection.toString().trim().length > 0) return;
+
+    const target = e.target as HTMLElement;
+    if (
+      target.closest(
+        'button, a, input, textarea, select, [role="button"], label, .interactive-element'
+      )
+    ) {
+      return;
+    }
+
+    if (e.clientX < window.innerWidth / 2) {
+      handleTurnPrev();
+    } else {
+      handleTurnNext();
+    }
+  }, [isMobileViewport, isTocOpen, selectedProject, isPdfAuditOpen, handleTurnPrev, handleTurnNext]);
+
   return (
     <div className="min-h-screen book-desk-atmosphere text-stone-100 flex flex-col justify-between selection:bg-amber-400 selection:text-stone-950 font-inter antialiased">
       
@@ -211,7 +236,10 @@ export function App() {
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 max-w-4xl h-48 bg-amber-500/5 blur-[120px] pointer-events-none" />
 
       {/* Main Book Stage */}
-      <main className="flex-grow flex items-center justify-center pt-14 sm:pt-20 pb-20 px-1.5 sm:px-4">
+      <main
+        onClick={isMobileViewport ? handleMobileScreenClick : undefined}
+        className="flex-grow flex items-center justify-center pt-14 sm:pt-20 pb-20 px-1.5 sm:px-4"
+      >
         {currentSpread === 0 ? (
           /* Closed Front Hardcover */
           <div className="cover-transition w-full flex justify-center">

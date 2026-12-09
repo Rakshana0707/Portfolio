@@ -27,8 +27,13 @@ export const BookCover: React.FC<BookCoverProps> = ({
 
         {/* Top Silk Bookmark Ribbon hanging out */}
         <div 
-          onClick={onOpenTableOfContents}
-          className="absolute -top-3 left-14 sm:left-36 w-7 sm:w-8 h-14 sm:h-16 bg-red-900 silk-ribbon cursor-pointer hover:h-20 transition-all duration-300 z-30 group"
+          onClick={(e) => {
+            e.stopPropagation();
+            onOpenTableOfContents();
+          }}
+          role="button"
+          tabIndex={0}
+          className="absolute -top-3 left-14 sm:left-36 w-7 sm:w-8 h-14 sm:h-16 bg-red-900 silk-ribbon cursor-pointer hover:h-20 transition-all duration-300 z-30 group interactive-element"
           title="Pull Ribbon to Open Table of Contents"
         >
           <div className="w-full h-full flex items-center justify-center">
