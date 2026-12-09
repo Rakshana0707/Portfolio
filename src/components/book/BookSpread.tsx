@@ -437,8 +437,8 @@ export const BookSpread = forwardRef<BookSpreadHandle, BookSpreadProps>(({
                 Professional Introduction
               </h3>
               <div className="text-xs sm:text-sm font-serif text-stone-800 leading-relaxed text-justify">
-                <span className="drop-cap">S</span>
-                <span>{portfolioData.personal.executiveSummary}</span>
+                <span className="drop-cap">{portfolioData.personal.executiveSummary.charAt(0)}</span>
+                <span>{portfolioData.personal.executiveSummary.slice(1)}</span>
               </div>
             </div>
 
