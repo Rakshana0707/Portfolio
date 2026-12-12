@@ -20,25 +20,131 @@ class NarratorManager {
     }
   }
 
+  private static readonly PREFERRED_ADULT_NATURAL_FEMALE = [
+    /\baria\b/i,
+    /\bjenny\b/i,
+    /\bava\b/i,
+    /\bemma\b/i,
+    /\bsonia\b/i,
+    /\bneerja\b/i,
+    /\bmichelle\b/i,
+    /\bnatasha\b/i,
+    /\blibby\b/i,
+    /\bclara\b/i,
+    /\bmolly\b/i,
+    /\bleah\b/i,
+  ];
+
+  private static readonly FEMALE_VOICE_PATTERNS = [
+    /\bfemale\b/i,
+    /\bwoman\b/i,
+    ...NarratorManager.PREFERRED_ADULT_NATURAL_FEMALE,
+    /\bsamantha\b/i,
+    /\bkaren\b/i,
+    /\bserena\b/i,
+    /\bvictoria\b/i,
+    /\bkate\b/i,
+    /\bmoira\b/i,
+    /\btessa\b/i,
+    /\bveena\b/i,
+    /\bfiona\b/i,
+    /\ballison\b/i,
+    /\bzoe\b/i,
+    /\bstephanie\b/i,
+    /\bnicky\b/i,
+    /\bjoelle\b/i,
+    /\bzira\b/i,
+    /\bhazel\b/i,
+    /\bsusan\b/i,
+    /\beva\b/i,
+    /\bheera\b/i,
+    /\bcatherine\b/i,
+    /\blinda\b/i,
+    /^google us english$/i,
+  ];
+
+  private static readonly MALE_VOICE_PATTERNS = [
+    /\bmale\b/i,
+    /\bman\b/i,
+    /\bdavid\b/i,
+    /\bmark\b/i,
+    /\bgeorge\b/i,
+    /\bdaniel\b/i,
+    /\bryan\b/i,
+    /\bguy\b/i,
+    /\bchristopher\b/i,
+    /\beric\b/i,
+    /\bsteffan\b/i,
+    /\bandrew\b/i,
+    /\bbrian\b/i,
+    /\broger\b/i,
+    /\bwilliam\b/i,
+    /\bthomas\b/i,
+    /\bliam\b/i,
+    /\bprabhat\b/i,
+    /\bravi\b/i,
+    /\brishi\b/i,
+    /\balex\b/i,
+    /\bfred\b/i,
+    /\barthur\b/i,
+    /\boliver\b/i,
+    /\bjames\b/i,
+    /\brichard\b/i,
+    /\bsean\b/i,
+  ];
+
+  private isFemaleVoice(voice: SpeechSynthesisVoice): boolean {
+    return NarratorManager.FEMALE_VOICE_PATTERNS.some((pattern) => pattern.test(voice.name));
+  }
+
+  private isMaleVoice(voice: SpeechSynthesisVoice): boolean {
+    return NarratorManager.MALE_VOICE_PATTERNS.some((pattern) => pattern.test(voice.name));
+  }
+
+  private isNaturalVoice(voice: SpeechSynthesisVoice): boolean {
+    return /\b(natural|neural|online|enhanced|premium)\b/i.test(voice.name);
+  }
+
+  private scoreVoice(voice: SpeechSynthesisVoice): number {
+    let score = 0;
+    const isFemale = this.isFemaleVoice(voice);
+    const isMale = this.isMaleVoice(voice);
+    const isNatural = this.isNaturalVoice(voice);
+
+    if (voice.lang.toLowerCase().startsWith('en')) score += 20;
+    if (isFemale) score += 100;
+    if (isMale) score -= 200;
+    if (isNatural) score += 50;
+
+    // Prefer adult neural voices (Aria, Jenny, Ava, Emma, Sonia, Neerja) over child/legacy voices
+    if (NarratorManager.PREFERRED_ADULT_NATURAL_FEMALE.some((p) => p.test(voice.name))) {
+      score += 40;
+    }
+    if (/\bgoogle\b/i.test(voice.name) && isFemale) {
+      score += 30;
+    }
+    if (/\b(samantha|karen|serena|victoria)\b/i.test(voice.name)) {
+      score += 25;
+    }
+    // Deprioritize child voices if adult natural female voices exist
+    if (/\b(ana|maisie)\b/i.test(voice.name)) {
+      score -= 30;
+    }
+    return score;
+  }
+
   private loadVoice() {
     if (!this.synth) return;
     const voices = this.synth.getVoices();
     if (!voices || voices.length === 0) return;
 
-    // Preference: High-quality English voices (Natural, Neural, Google US/UK, Samantha, Daniel, Karen)
-    const naturalEn = voices.find(v => 
-      v.lang.startsWith('en') && (
-        v.name.includes('Natural') || 
-        v.name.includes('Neural') || 
-        v.name.includes('Google UK English') || 
-        v.name.includes('Google US English') ||
-        v.name.includes('Samantha') ||
-        v.name.includes('Daniel')
-      )
-    );
+    const enVoices = voices.filter((v) => v.lang.toLowerCase().startsWith('en'));
+    const pool = enVoices.length > 0 ? enVoices : voices;
 
-    const genericEn = voices.find(v => v.lang.startsWith('en'));
-    this.preferredVoice = naturalEn || genericEn || voices[0];
+    // Select the highest-scoring natural adult female English voice
+    this.preferredVoice = pool.reduce((best, candidate) =>
+      this.scoreVoice(candidate) > this.scoreVoice(best) ? candidate : best
+    );
   }
 
   public isSupported(): boolean {
@@ -129,12 +235,12 @@ class NarratorManager {
     this.onFinishedCallback = onComplete || null;
 
     const utterance = new SpeechSynthesisUtterance(text);
-    if (!this.preferredVoice) this.loadVoice();
+    this.loadVoice();
     if (this.preferredVoice) {
       utterance.voice = this.preferredVoice;
     }
 
-    utterance.rate = 1.0; // Natural pacing
+    utterance.rate = 0.96; // Natural editorial reading pace
     utterance.pitch = 1.0;
     utterance.volume = 1.0;
 
